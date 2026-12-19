@@ -419,9 +419,6 @@ details.mese[open] summary svg{transform:rotate(90deg)}
   </div>
   <div id="banner"></div>
   <div class="attivi" id="attivi"></div>
-  <div class="hint" id="hint">Più parole: devono esserci tutte · <code>"frase esatta"</code> · <code>-parola</code> per escludere
-    <div class="prova"><button data-try='Lotito "mercato"'>Lotito "mercato"</button><button data-try="Immobile -Sarri">Immobile -Sarri</button><button data-try='"curva nord"'>"curva nord"</button></div>
-  </div>
   <div id="riprendi"></div>
   <div class="count" id="count"></div>
   <div id="results"></div>
@@ -688,7 +685,6 @@ function sincronizzaUI(){
   $('#bdgNuovi').hidden=!nn;$('#bdgNuovi').textContent=nn;
   const lab={anno:'Anno',tema:'Tema',pers:'Persona',sq:'Squadra',tipo:'Tipo'};
   $('#attivi').innerHTML=['anno','tema','pers','sq','tipo'].filter(k=>S[k]).map(k=>`<button class="ftag" data-togli="${k}">${lab[k]}: ${esc(S[k])}${ICO.x}</button>`).join('')+(S.ord!=='rel'?`<button class="ftag" data-togli="ord">${esc($('#fOrd').selectedOptions[0]?.text||'')}${ICO.x}</button>`:'');
-  $('#hint').hidden=!!S.q;
   // banner articoli nuovi
   $('#banner').innerHTML=nn&&S.seg!=='nuovi'?`<div class="banner"><div class="t"><b>${plur(nn,'articolo nuovo','articoli nuovi')}</b> da leggere<small>Arrivati con l'aggiornamento di ${esc(quando(NUOVI.quando))}</small></div><button class="vedi" data-seg-vai="nuovi">Vedi</button><button class="ib" data-chiudi-nuovi aria-label="Segna tutti come letti">${ICO.x}</button></div>`:'';
   // riprendi lettura
