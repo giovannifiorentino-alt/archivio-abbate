@@ -582,6 +582,7 @@ let SALV=LS.get('salvati',[]); let SALVS=new Set(SALV);
 let NUOVI=LS.get('nuovi',{ids:[],quando:0}); let NUOVIS=new Set(NUOVI.ids);
 let POS=LS.get('posizioni',{});
 let CFG=Object.assign({repo:'giovannifiorentino-alt/archivio-abbate-dati',ramo:'main',percorso:'archivio.json',token:'',auto:true},LS.get('github',{}));
+CFG.percorso=(CFG.percorso||'archivio.json').toLowerCase();
 let SYNC=LS.get('sync',{});
 let SYNCING=false;
 const mqDesk=matchMedia('(min-width:900px)');
@@ -942,7 +943,7 @@ function renderImp(){
 $('#ghToken').addEventListener('focus',e=>{if(e.target.dataset.mascherato){e.target.value='';e.target.dataset.mascherato=''}});
 function leggiCfg(){const repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');
   const tk=$('#ghToken').dataset.mascherato?CFG.token:$('#ghToken').value.trim();
-  CFG={repo,ramo:$('#ghRamo').value.trim()||'main',percorso:$('#ghPath').value.trim().replace(/^\/+/,'')||'archivio.json',token:tk,auto:$('#ghAuto').checked};LS.set('github',CFG)}
+  CFG={repo,ramo:$('#ghRamo').value.trim()||'main',percorso:($('#ghPath').value.trim().replace(/^\/+/,'')||'archivio.json').toLowerCase(),token:tk,auto:$('#ghAuto').checked};LS.set('github',CFG)}
 $('#ghSalva').onclick=()=>{leggiCfg();if(!/^[^/\s]+\/[^/\s]+$/.test(CFG.repo)){toast('Scrivi il repository come proprietario/nome');return}if(!CFG.token){toast('Manca il token');return}renderImp();controlla(true)};
 $('#ghOra').onclick=()=>{leggiCfg();controlla(true)};
 $('#ghAuto').onchange=()=>{CFG.auto=$('#ghAuto').checked;LS.set('github',CFG)};
