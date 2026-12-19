@@ -315,7 +315,7 @@ details.mese[open] summary svg{transform:rotate(90deg)}
 }
 /* ---------- da 900px: colonna laterale con etichette, lista + lettore affiancati ---------- */
 @media (min-width:900px){
-  :root{--side-w:232px;--list-w:440px}
+  :root{--side-w:232px;--list-w:var(--list-w-utente,440px)}
   .tabbar{padding:calc(var(--sat) + 16px) 12px 16px;gap:2px;background:var(--bar)}
   .tabbar .marca{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
   .tabbar .marca img{width:36px;height:36px;border-radius:9px}
@@ -343,6 +343,12 @@ details.mese[open] summary svg{transform:rotate(90deg)}
   .statgrid .full{grid-column:1/-1}
   .ask .box,.imp-max{max-width:760px}
   #toast{left:calc(50% + var(--side-w)/2)}
+  #divisore{display:none}
+  body.v-cerca:not(.vuoto) #divisore{display:block;position:fixed;top:0;bottom:0;left:calc(var(--side-w) + var(--list-w) - 5px);width:10px;z-index:7;cursor:col-resize;touch-action:none}
+  #divisore::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .15s}
+  #divisore:hover::after,body.trascina #divisore::after{background:var(--acc)}
+  body.trascina{cursor:col-resize;user-select:none}
+  body.trascina #lettore{pointer-events:none}
   body.v-cerca #toast{left:calc(var(--side-w) + var(--list-w)/2)}
 }
 </style>
@@ -505,6 +511,7 @@ details.mese[open] summary svg{transform:rotate(90deg)}
 </div>
 
 <!-- LETTORE -->
+<div id="divisore" title="Trascina per allargare o restringere la lista (doppio clic: larghezza iniziale)"></div>
 <div id="lettore" hidden>
   <div class="rbar">
     <button class="indietro" id="rIndietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Indietro</span></button>
@@ -1040,6 +1047,19 @@ function provaVelocita(){const r={articoli:A.length,parole:PERF.parole,prepara_m
   t=performance.now();apriLettore(A[5].id);r.lettore_ms=+(performance.now()-t).toFixed(1);chiudiLettore();
   Object.assign(S,sv);esegui();
   console.log('PERF '+JSON.stringify(r));document.documentElement.dataset.perf=JSON.stringify(r)}
+(function(){const d=$('#divisore'),R=document.documentElement;
+  const lim=w=>{const side=parseFloat(getComputedStyle(R).getPropertyValue('--side-w'))||232;return Math.round(Math.max(300,Math.min(w,innerWidth-side-360)))};
+  const metti=w=>{if(w)R.style.setProperty('--list-w-utente',lim(w)+'px');else R.style.removeProperty('--list-w-utente')};
+  metti(LS.get('listaW',0));
+  d.addEventListener('pointerdown',e=>{e.preventDefault();d.setPointerCapture(e.pointerId);document.body.classList.add('trascina');
+    const side=parseFloat(getComputedStyle(R).getPropertyValue('--side-w'))||232;
+    const muovi=ev=>metti(ev.clientX-side);
+    const fine=()=>{document.body.classList.remove('trascina');d.removeEventListener('pointermove',muovi);d.removeEventListener('pointerup',fine);d.removeEventListener('pointercancel',fine);
+      const v=parseFloat(R.style.getPropertyValue('--list-w-utente'));if(v)LS.set('listaW',v)};
+    d.addEventListener('pointermove',muovi);d.addEventListener('pointerup',fine);d.addEventListener('pointercancel',fine)});
+  d.addEventListener('dblclick',()=>{metti(0);LS.set('listaW',0)});
+  addEventListener('resize',()=>{const v=LS.get('listaW',0);if(v)metti(v)});
+})();
 avvio();
 </script>
 </body>
