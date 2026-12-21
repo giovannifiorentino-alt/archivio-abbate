@@ -517,7 +517,7 @@ details.mese[open] summary svg{transform:rotate(90deg)}
   <div class="grp">
     <h3>Informazioni</h3>
     <div class="box">
-      <div class="kv"><span>Versione dell'app</span><span>1.1 · 21/12/2026</span></div>
+      <div class="kv"><span>Versione dell'app</span><span>1.2 · 22/12/2026</span></div>
       <p class="note" style="margin:8px 0 0">L'app non contiene testi: legge solo l'archivio che importi o colleghi. Per installarla: su iPhone, Safari → Condividi → «Aggiungi alla schermata Home»; su Mac, Safari → File → «Aggiungi al Dock», o Chrome → «Installa».</p>
     </div>
   </div>
@@ -940,10 +940,12 @@ async function controlla(manuale){
 }
 async function applica(d,meta){
   valida(d);const prima=ARCH?new Set(A.map(a=>a.id)):null;
+  // «nuovi» solo se pubblicati dal giorno del più recente già presente: gli articoli vecchi recuperati dallo script entrano senza avviso
+  const ultimaPrima=ARCH&&A.length?A[0].d:'';
   const rec={data:d,meta:{...meta,aggiornato:Date.now()}};
   if(!TEST)await DB.put('archivio',rec);
   prepara(d);META=rec.meta;let nuovi=0;
-  if(prima){const ids=A.filter(a=>!prima.has(a.id)).map(a=>a.id);nuovi=ids.length;if(nuovi&&!TEST){USO.agg.nuovi=(USO.agg.nuovi||0)+nuovi;tocca()}
+  if(prima){const ids=A.filter(a=>!prima.has(a.id)&&a.d>=ultimaPrima).map(a=>a.id);nuovi=ids.length;if(nuovi&&!TEST){USO.agg.nuovi=(USO.agg.nuovi||0)+nuovi;tocca()}
     if(nuovi){NUOVI={ids:[...new Set([...NUOVI.ids.filter(i=>byId.has(i)),...ids])],quando:Date.now()};NUOVIS=new Set(NUOVI.ids);LS.set('nuovi',NUOVI)}}
   renderTutto();if(vista==='benv'||!vista){history.replaceState(null,'','#cerca')}route();
   return {nuovi,tot:A.length}}
@@ -1037,7 +1039,7 @@ new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))altri()},{rootMarg
 /* ================= statistiche d'uso =================
    Si contano sul dispositivo e, se l'utente lo lascia attivo, si inviano come un unico file
    (uso/<dispositivo>.json) a un repository privato, con lo stesso token dell'archivio. */
-const VERSIONE_APP='1.1';
+const VERSIONE_APP='1.2';
 const USO_REPO=LS.get('usoRepo','giovannifiorentino-alt/archivio-abbate-uso');
 let USOFERMO=false;
 const giornoK=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
