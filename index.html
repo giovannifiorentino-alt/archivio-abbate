@@ -195,6 +195,15 @@ details.mese[open] summary svg{transform:rotate(90deg)}
 .lunghi .w{width:62px;flex:none;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 .lunghi .tt{font-family:var(--serif);font-size:15.5px;line-height:1.3}
 
+/* ---------- uso ---------- */
+.uso-h{font-family:var(--serif);font-size:22px;margin:4px 2px 10px}
+.uso-h.arch{margin-top:22px}
+.uso-l button,.uso-l div{display:flex;gap:10px;width:100%;min-height:40px;align-items:center;border-top:.5px solid var(--line);padding:6px 0;text-align:left;font-size:14.5px}
+.uso-l>:first-child{border-top:0}
+.uso-l .n{margin-left:auto;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums;flex:none}
+.uso-l .tt{font-family:var(--serif);font-size:15.5px;line-height:1.3}
+.uso-nota{font-size:12.5px;color:var(--soft);margin:-4px 2px 14px}
+
 /* ---------- interroga ---------- */
 .ask textarea{width:100%;min-height:84px;font:17px/1.4 inherit;font-family:inherit;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical;outline:none}
 .ask textarea:focus{border-color:var(--acc)}
@@ -442,7 +451,7 @@ details.mese[open] summary svg{transform:rotate(90deg)}
 </section>
 
 <!-- STATISTICHE -->
-<section class="view" id="v-stat"><div class="tiles" id="tiles"></div><div class="statgrid" id="statgrid"></div></section>
+<section class="view" id="v-stat"><div id="usoStat"></div><h2 class="uso-h arch">L'archivio</h2><div class="tiles" id="tiles"></div><div class="statgrid" id="statgrid"></div></section>
 
 <!-- INTERROGA -->
 <section class="view ask" id="v-ask">
@@ -476,7 +485,7 @@ details.mese[open] summary svg{transform:rotate(90deg)}
       <div style="margin-top:10px"><button type="button" class="btn" id="ghSalva">Salva e controlla</button><button type="button" class="btn sec" id="ghOra">Aggiorna ora</button></div>
       <div class="esito" id="ghEsito" hidden></div>
     </form>
-    <p class="foot">Usa un token «fine-grained» con il solo permesso <b>Contents: read</b> sul solo repository dell'archivio. Il token resta su questo dispositivo e va solo a api.github.com. Se il file non è cambiato GitHub risponde «304, nessuna novità» e non si scarica nulla.</p>
+    <p class="foot">Usa un token «fine-grained» limitato al repository dell'archivio e a quello delle statistiche d'uso, con il permesso <b>Contents</b>: basta la lettura per l'archivio, la scrittura serve solo per inviare le statistiche. Il token resta su questo dispositivo e va solo a api.github.com. Se il file non è cambiato GitHub risponde «304, nessuna novità» e non si scarica nulla.</p>
     <button class="btn rosso" id="ghDimentica" style="margin-top:8px">Dimentica il token</button>
   </div>
   <div class="grp">
@@ -485,6 +494,15 @@ details.mese[open] summary svg{transform:rotate(90deg)}
       <p class="note" style="margin:0 0 10px">Ripiego senza GitHub: scegli <b>archivio.json</b> dall'app File (ad esempio dopo un AirDrop). Un file più nuovo sostituisce quello attuale.</p>
       <label class="btn sec">Importa archivio<input type="file" accept=".json,application/json" class="sr fileArch"></label>
       <div id="impAvviso"></div>
+    </div>
+  </div>
+  <div class="grp">
+    <h3>Statistiche d'uso</h3>
+    <div class="box">
+      <label class="sw"><span>Condividi le statistiche d'uso con chi cura l'archivio</span><input type="checkbox" id="usoCond"><i></i></label>
+      <p class="note" style="margin:8px 0 0">Si inviano le ricerche fatte (testo e numero di risultati), gli articoli aperti con il tempo di lettura, le sezioni e i filtri usati, le domande a Interroga e i giorni d'uso. Vanno in un repository privato su GitHub, con lo stesso token, al massimo ogni mezz'ora e quando chiudi l'app. Le vedi anche tu in Statistiche.</p>
+      <div class="esito" id="usoEsito" hidden></div>
+      <button class="btn rosso" id="usoAzzera" style="margin-top:8px">Azzera le statistiche d'uso</button>
     </div>
   </div>
   <div class="grp">
@@ -499,7 +517,7 @@ details.mese[open] summary svg{transform:rotate(90deg)}
   <div class="grp">
     <h3>Informazioni</h3>
     <div class="box">
-      <div class="kv"><span>Versione dell'app</span><span>1.0 · 19/12/2026</span></div>
+      <div class="kv"><span>Versione dell'app</span><span>1.1 · 21/12/2026</span></div>
       <p class="note" style="margin:8px 0 0">L'app non contiene testi: legge solo l'archivio che importi o colleghi. Per installarla: su iPhone, Safari → Condividi → «Aggiungi alla schermata Home»; su Mac, Safari → File → «Aggiungi al Dock», o Chrome → «Installa».</p>
     </div>
   </div>
@@ -662,7 +680,7 @@ function esegui(){
   $('#results').innerHTML='';mostrati=0;
   if(!r.length){$('#results').innerHTML=S.seg==='salvati'&&!ts.length&&!filtri?`<div class="vuota"><b>Nessun articolo salvato</b>Apri un articolo e tocca «Salva» per ritrovarlo qui.</div>`:S.seg==='nuovi'&&!ts.length&&!filtri?`<div class="vuota"><b>Nessun articolo nuovo</b>Qui compaiono gli articoli arrivati con l'ultimo aggiornamento e non ancora letti.</div>`:`<div class="vuota"><b>Nessun risultato</b>Prova a togliere una parola o un filtro.</div>`}
   else altri();
-  PERF.ultimaRicerca=+(performance.now()-t0).toFixed(1);
+  PERF.ultimaRicerca=+(performance.now()-t0).toFixed(1);if(S.q.trim())regRicercaDeb();
   sincronizzaUI();salvaS();
 }
 const BLOCCO=30;
@@ -705,7 +723,7 @@ function riempiFiltri(){
 }
 function setFiltro(f,v,pulisci){
   if(pulisci)Object.assign(S,{q:'',anno:'',tema:'',pers:'',sq:'',tipo:'',seg:'tutti'});
-  S[f]=v;if(location.hash.slice(1).split('?')[0]!=='cerca')location.hash='#cerca';else chiudiLettoreSeAperto();
+  S[f]=v;usoFiltro(f,v);if(location.hash.slice(1).split('?')[0]!=='cerca')location.hash='#cerca';else chiudiLettoreSeAperto();
   esegui();window.scrollTo(0,0)}
 
 /* ================= navigazione ================= */
@@ -728,6 +746,7 @@ function mostraVista(v){
   if(v==='stat'&&!fatto.stat)renderStat();
   if(v==='ask'&&!fatto.ask)renderAsk();
   if(v==='imp')renderImp();
+  if(cambio)usoVista(v);if(v==='stat')renderUsoStat();
   if(cambio)window.scrollTo(0,scrollV[v]||0);
   aggiornaSegnaposto();
 }
@@ -754,6 +773,7 @@ let rfs=LS.get('rfs',19);
 function apriLettore(id){
   const a=byId.get(id);if(!a)return;
   if(lettoreId&&lettoreId!==id)salvaPosizione();
+  if(lettoreId!==id)usoApri(id);
   lettoreId=id;const ts=TS.length?TS:[];
   if(NUOVIS.has(id)){NUOVI.ids=NUOVI.ids.filter(x=>x!==id);NUOVIS.delete(id);LS.set('nuovi',NUOVI);setTimeout(()=>{sincronizzaUI();aggiornaCard(id)},0)}
   const rel=A.filter(b=>b.id!==id).map(b=>({b,s:b.p.filter(x=>a.p.includes(x)).length+2*b.m.filter(x=>a.m.includes(x)).length+(b.q.filter(x=>a.q.includes(x)).length?.5:0)})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s||Math.abs(+new Date(x.b.d)-+new Date(a.d))-Math.abs(+new Date(y.b.d)-+new Date(a.d))).slice(0,6);
@@ -789,16 +809,16 @@ function aggiornaSalva(){const on=SALVS.has(lettoreId);const b=$('#rSalva');b.hi
 function segnaSelezionato(){$$('.card.sel').forEach(c=>c.classList.remove('sel'));if(lettoreId&&mqDesk.matches)$$(`.card[data-id="${lettoreId}"]`).forEach(c=>c.classList.add('sel'))}
 function aggiornaCard(id){const c=$(`#results .card[data-id="${id}"]`),a=byId.get(id);if(c&&a)c.outerHTML=scheda(a,TS)}
 function salvaPosizione(){if(!lettoreId)return;const sc=$('#rscroll'),h=sc.scrollHeight-sc.clientHeight;const f=h>0?sc.scrollTop/h:0;
-  POS[lettoreId]={f:+f.toFixed(3),t:Date.now()};const ks=Object.keys(POS);if(ks.length>300){ks.sort((x,y)=>POS[x].t-POS[y].t).slice(0,ks.length-300).forEach(k=>delete POS[k])}
+  POS[lettoreId]={f:+f.toFixed(3),t:Date.now()};usoFrazione(lettoreId,f);const ks=Object.keys(POS);if(ks.length>300){ks.sort((x,y)=>POS[x].t-POS[y].t).slice(0,ks.length-300).forEach(k=>delete POS[k])}
   LS.set('posizioni',POS);LS.set('ultima',{id:lettoreId,f:+f.toFixed(3)})}
 function aggiornaProg(){const sc=$('#rscroll'),h=sc.scrollHeight-sc.clientHeight;$('#rprog').style.width=(lettoreId&&h>0?sc.scrollTop/h*100:0)+'%'}
 $('#rscroll').addEventListener('scroll',()=>{aggiornaProg();salvaPosDeb()},{passive:true});
 const salvaPosDeb=debounce(salvaPosizione,400);
 $('#rIndietro').onclick=()=>{if(daApp&&!mqDesk.matches){daApp=false;history.back()}else{daApp=false;history.replaceState(null,'','#'+ultimaTab);route()}};
-$('#rSalva').onclick=()=>{const id=lettoreId;if(!id)return;if(SALVS.has(id)){SALV=SALV.filter(x=>x!==id);SALVS.delete(id);toast('Tolto dai Salvati')}else{SALV.unshift(id);SALVS.add(id);toast('Salvato: lo ritrovi in Cerca › Salvati')}
+$('#rSalva').onclick=()=>{const id=lettoreId;if(!id)return;if(SALVS.has(id)){SALV=SALV.filter(x=>x!==id);SALVS.delete(id);toast('Tolto dai Salvati')}else{usoAzione('salva');SALV.unshift(id);SALVS.add(id);toast('Salvato: lo ritrovi in Cerca › Salvati')}
   LS.set('salvati',SALV);aggiornaSalva();aggiornaCard(id);sincronizzaUI();if(S.seg==='salvati')esegui()};
 $('#rTesto').onclick=()=>{const v=[17,19,21,23];rfs=v[(v.indexOf(rfs)+1)%v.length];LS.set('rfs',rfs);const c=$('.corpo');if(c)c.style.setProperty('--rfs',rfs+'px');toast(`Testo ${['piccolo','normale','grande','molto grande'][v.indexOf(rfs)]}`,1200)};
-$('#rCondividi').onclick=async()=>{const a=byId.get(lettoreId);if(!a)return;
+$('#rCondividi').onclick=async()=>{const a=byId.get(lettoreId);if(!a)return;usoAzione('condividi');
   if(navigator.share){try{await navigator.share({title:a.t,url:a.u})}catch(e){}}else{try{await navigator.clipboard.writeText(a.u);toast('Link copiato')}catch(e){toast(a.u)}}};
 mqDesk.addEventListener('change',()=>{fatto.stat=false;if(lettoreId)aggiornaSalva();aggiornaSegnaposto();segnaSelezionato();mostraVista(vista)});
 
@@ -873,6 +893,7 @@ function chiedi(){const dom=$('#domanda').value.trim();const out=$('#risposta');
   const tts=[...ets,...kw];const gr=new Map();for(const{a}of sc){const k=a.d.slice(0,7);if(!gr.has(k))gr.set(k,[]);gr.get(k).push(a)}
   const frase=a=>{const fr=a.text.replace(/\n/g,' ').match(/[^.!?]+[.!?»"]*/g)||[];let best='',bs=-1;for(const f of fr){const n=norm(f);let s=0;for(const t of ets)if(n.includes(t))s+=3;for(const t of kw)if(n.includes(t))s+=1;if(s>bs&&f.trim().length>30){bs=s;best=f.trim()}}return best.length>260?best.slice(0,257)+'…':best};
   const tot=pool===A?A.length:pool.length;
+  usoDomanda(dom,sc.length);
   out.innerHTML=`<div class="box"><span class="etichetta">Ricostruzione dall'archivio</span><div class="q">«${esc(dom)}»</div>
    <p class="note" style="margin:-6px 0 14px">${plur(sc.length,'articolo','articoli')} più pertinenti${ets.length?` su ${esc(ents.map(e=>e.nome).join(' e '))}`:''}, in ordine di tempo, con la frase che ne parla di più.</p>
    <div class="tl">${[...gr].map(([k,l])=>`<div class="st"><div class="w">${MESI[+k.slice(5)-1].slice(0,3)} ${k.slice(0,4)}</div>${l.map(a=>`<div class="frase">${hi(frase(a),tts)}</div><button class="lk" data-id="${a.id}">${fdb(a.d)} — ${esc(a.t)}</button>`).join('')}</div>`).join('')}</div>
@@ -922,7 +943,7 @@ async function applica(d,meta){
   const rec={data:d,meta:{...meta,aggiornato:Date.now()}};
   if(!TEST)await DB.put('archivio',rec);
   prepara(d);META=rec.meta;let nuovi=0;
-  if(prima){const ids=A.filter(a=>!prima.has(a.id)).map(a=>a.id);nuovi=ids.length;
+  if(prima){const ids=A.filter(a=>!prima.has(a.id)).map(a=>a.id);nuovi=ids.length;if(nuovi&&!TEST){USO.agg.nuovi=(USO.agg.nuovi||0)+nuovi;tocca()}
     if(nuovi){NUOVI={ids:[...new Set([...NUOVI.ids.filter(i=>byId.has(i)),...ids])],quando:Date.now()};NUOVIS=new Set(NUOVI.ids);LS.set('nuovi',NUOVI)}}
   renderTutto();if(vista==='benv'||!vista){history.replaceState(null,'','#cerca')}route();
   return {nuovi,tot:A.length}}
@@ -940,7 +961,7 @@ function renderImp(){
     $('#grpArch').hidden=false}else $('#grpArch').hidden=true;
   $('#ghRepo').value=CFG.repo;$('#ghRamo').value=CFG.ramo;$('#ghPath').value=CFG.percorso;$('#ghToken').value=CFG.token?'••••••••••••':'';$('#ghToken').dataset.mascherato=CFG.token?'1':'';$('#ghAuto').checked=CFG.auto!==false;
   const e=$('#ghEsito');if(SYNC.ultimo){e.hidden=false;e.className='esito '+(SYNC.ok?'ok':'ko');e.innerHTML=`<b>${SYNC.ok?'✓':'✕'}</b> ${esc(SYNC.esito)}<br><span class="note" style="margin:0">Ultimo controllo ${esc(quando(SYNC.ultimo))}${META?.etag&&META.origine==='github'?` · versione ${esc(String(META.etag).replace(/^W\//,'').replace(/"/g,'').slice(0,10))}`:''}</span>`}else e.hidden=true;
-  $('#kvSalv').textContent=nf(SALV.length);$('#kvPos').textContent=nf(Object.keys(POS).length);
+  renderUsoImp();$('#kvSalv').textContent=nf(SALV.length);$('#kvPos').textContent=nf(Object.keys(POS).length);
   $('#cancArch').hidden=!ARCH||TEST;$('#svuotaSalv').hidden=!SALV.length;$('#ghDimentica').hidden=!CFG.token;
 }
 $('#ghToken').addEventListener('focus',e=>{if(e.target.dataset.mascherato){e.target.value='';e.target.dataset.mascherato=''}});
@@ -977,13 +998,13 @@ function apriFiltri(){$('#filtri').hidden=false;document.body.classList.add('blo
 function chiudiFiltri(){$('#filtri').hidden=true;if(!lettoreId||mqDesk.matches)document.body.classList.remove('bloccato')}
 $('#btnFiltri').onclick=apriFiltri;$('#filtriScrim').onclick=chiudiFiltri;$('#fMostra').onclick=()=>{chiudiFiltri();window.scrollTo(0,0)};
 $('#fAzzera').onclick=()=>{Object.assign(S,{anno:'',tema:'',pers:'',sq:'',tipo:'',ord:'rel'});esegui()};
-for(const[id,k]of[['fAnno','anno'],['fTema','tema'],['fPers','pers'],['fSq','sq'],['fTipo','tipo'],['fOrd','ord']])document.getElementById(id).addEventListener('change',e=>{S[k]=e.target.value;esegui()});
+for(const[id,k]of[['fAnno','anno'],['fTema','tema'],['fPers','pers'],['fSq','sq'],['fTipo','tipo'],['fOrd','ord']])document.getElementById(id).addEventListener('change',e=>{S[k]=e.target.value;usoFiltro(k,e.target.value);esegui()});
 
 /* ================= eventi generali ================= */
 const qIn=$('#q');
 qIn.addEventListener('input',debounce(()=>{S.q=qIn.value;esegui();window.scrollTo(0,0)},140));
 qIn.addEventListener('input',()=>{$('#qx').hidden=!qIn.value});
-qIn.addEventListener('keydown',e=>{if(e.key==='Enter'){qIn.blur();S.q=qIn.value;esegui()}});
+qIn.addEventListener('keydown',e=>{if(e.key==='Enter'){qIn.blur();S.q=qIn.value;esegui();regRicerca()}});
 $('#qx').onclick=()=>{qIn.value='';S.q='';esegui();qIn.focus()};
 $('#segCerca').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.seg=b.dataset.seg;esegui();window.scrollTo(0,0)});
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
@@ -1009,9 +1030,104 @@ window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!$('#filtri').hidden)chiudiFiltri();else if(lettoreId)$('#rIndietro').click()}
   if(e.key==='/'&&vista==='cerca'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();qIn.focus()}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoControllo();else salvaPosizione()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){usoRitorno();autoControllo()}else{salvaPosizione();LS.set('uso',USO);inviaUso(true)}});
 window.addEventListener('pagehide',salvaPosizione);
 new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))altri()},{rootMargin:'800px'}).observe($('#altri'));
+
+/* ================= statistiche d'uso =================
+   Si contano sul dispositivo e, se l'utente lo lascia attivo, si inviano come un unico file
+   (uso/<dispositivo>.json) a un repository privato, con lo stesso token dell'archivio. */
+const VERSIONE_APP='1.1';
+const USO_REPO=LS.get('usoRepo','giovannifiorentino-alt/archivio-abbate-uso');
+let USOFERMO=false;
+const giornoK=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function nuovoUso(dev){return{v:1,dev:dev||Math.random().toString(36).slice(2,10),inizio:Date.now(),mod:0,giorni:{},ricerche:[],letture:{},viste:{},filtri:{},domande:[],azioni:{},agg:{nuovi:0,letti:0}}}
+let USO=Object.assign(nuovoUso(),LS.get('uso',{}));
+let USOCFG=Object.assign({condividi:true},LS.get('usoCfg',{}));
+let USOSYNC=LS.get('usoSync',{});
+let usoAttivo=Date.now(),usoNascosto=0,USOINVIO=false;
+const salvaUsoDeb=debounce(()=>LS.set('uso',USO),600);
+const usoOff=()=>TEST||USOFERMO;
+function tocca(){USO.mod=Date.now();salvaUsoDeb()}
+function giornoUso(){const k=giornoK();return USO.giorni[k]||(USO.giorni[k]={r:0,z:0,a:0,s:0,l:0,x:0})}
+function dispositivo(){const u=navigator.userAgent;
+  const t=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Macintosh/.test(u)?'Mac':/Windows/.test(u)?'Windows':'altro';
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;return t+(app?' · app installata':' · browser')}
+function filtriAttivi(){return ['anno','tema','pers','sq','tipo'].filter(k=>S[k]).map(k=>k+': '+S[k]).concat(S.seg!=='tutti'?[S.seg]:[]).join(' · ')}
+let ultimaChiave=S.q.trim()?S.q.trim()+'|'+filtriAttivi():'';// la ricerca ripristinata all'apertura non conta
+function regRicerca(){regRicercaDeb.annulla&&regRicercaDeb.annulla();if(usoOff()||!ARCH)return;const q=S.q.trim();if(!q)return;
+  const f=filtriAttivi(),chiave=q+'|'+f;if(chiave===ultimaChiave)return;ultimaChiave=chiave;
+  const L=USO.ricerche,ult=L[L.length-1],g=giornoUso();
+  // chi sta ancora scrivendo («lot» → «lotito»): si tiene solo l'ultima forma
+  if(ult&&!(ult.o&&ult.o.length)&&Date.now()-ult.t<20000&&giornoK(new Date(ult.t))===giornoK()&&(norm(q).startsWith(norm(ult.q))||norm(ult.q).startsWith(norm(q)))){L.pop();g.r--;if(!ult.n)g.z--}
+  L.push(Object.assign({t:Date.now(),q,n:RIS.length},f?{f}:{}));g.r++;if(!RIS.length)g.z++;
+  if(L.length>500)L.splice(0,L.length-500);tocca()}
+const regRicercaDeb=(()=>{let t;const f=()=>{clearTimeout(t);t=setTimeout(regRicerca,1500)};f.annulla=()=>clearTimeout(t);return f})();
+function usoApri(id){if(usoOff())return;if(S.q.trim()&&vista==='cerca')regRicerca();
+  const L=USO.letture[id]||(USO.letture[id]={n:0,s:0,f:0,u:0});L.n++;L.u=Date.now();giornoUso().a++;
+  if(NUOVIS.has(id))USO.agg.letti=(USO.agg.letti||0)+1;
+  const r=USO.ricerche[USO.ricerche.length-1];if(r&&vista==='cerca'&&S.q.trim()===r.q&&Date.now()-r.t<15*60e3){r.o=r.o||[];if(!r.o.includes(id)&&r.o.length<10)r.o.push(id)}
+  tocca()}
+function usoFrazione(id,f){const L=USO.letture[id];if(L&&f>(L.f||0)+0.01){L.f=+Math.min(1,f).toFixed(2);tocca()}}
+function usoVista(v){if(usoOff()||v==='benv'||!ARCH)return;USO.viste[v]=(USO.viste[v]||0)+1;tocca()}
+function usoFiltro(k,v){if(usoOff()||!v||k==='ord'&&v==='rel')return;const c=k+': '+v;USO.filtri[c]=(USO.filtri[c]||0)+1;tocca()}
+function usoAzione(a){if(usoOff())return;USO.azioni[a]=(USO.azioni[a]||0)+1;tocca()}
+function usoDomanda(q,n){if(usoOff())return;const L=USO.domande,u=L[L.length-1];if(u&&u.q===q&&Date.now()-u.t<60e3)return;
+  L.push({t:Date.now(),q,n});if(L.length>200)L.splice(0,L.length-200);tocca()}
+function usoSessione(){if(usoOff())return;giornoUso().x++;tocca()}
+function usoAvvio(){if(usoOff())return;usoSessione();
+  const lim=giornoK(new Date(Date.now()-400*864e5));for(const k of Object.keys(USO.giorni))if(k<lim)delete USO.giorni[k];
+  setInterval(()=>{if(document.visibilityState!=='visible'||usoOff()||!ARCH)return;
+    if(Date.now()-usoAttivo<120e3){const g=giornoUso();g.s+=10;if(lettoreId){g.l+=10;const L=USO.letture[lettoreId];if(L)L.s+=10}USO.mod=Date.now();salvaUsoDeb()}},10e3);
+  setInterval(()=>{if(document.visibilityState==='visible')inviaUso(false)},60e3);
+  setTimeout(()=>inviaUso(false),8000)}
+function usoRitorno(){usoAttivo=Date.now();if(usoNascosto&&Date.now()-usoNascosto>30*60e3)usoSessione();usoNascosto=0}
+for(const ev of ['pointerdown','keydown','wheel','touchmove'])document.addEventListener(ev,()=>{usoAttivo=Date.now()},{passive:true,capture:true});
+document.addEventListener('scroll',()=>{usoAttivo=Date.now()},{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')usoNascosto=Date.now()});
+document.addEventListener('click',e=>{const a=e.target.closest('#lettore a[href^="http"]');if(a)usoAzione('originale')},true);
+function b64(s){const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)}
+async function inviaUso(fine){
+  if(usoOff()||!USOCFG.condividi||!CFG.token||USOINVIO||!USO.mod)return;
+  if(USO.mod<=(USOSYNC.inviato||0))return;
+  if(!fine&&USOSYNC.ultimo&&Date.now()-USOSYNC.ultimo<(USOSYNC.ok===false?3600e3:1800e3))return;
+  USOINVIO=true;const mod=USO.mod;
+  const enc=x=>String(x).split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const url=`${apiBase()}/repos/${enc(USO_REPO)}/contents/uso/${encodeURIComponent(USO.dev)}.json`;
+  const h={Accept:'application/vnd.github+json',Authorization:'Bearer '+CFG.token};
+  const corpo=JSON.stringify(Object.assign({},USO,{dispositivo:dispositivo(),app:VERSIONE_APP,articoliInArchivio:A.length,inviato:new Date().toISOString()}));
+  const put=sha=>{const body=JSON.stringify(Object.assign({message:`Uso ${USO.dev} ${giornoK()}`,content:b64(corpo)},sha?{sha}:{}));
+    return fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body,keepalive:!!fine&&body.length<60000})};
+  let ok=false,esito='';
+  try{let r=await put(USOSYNC.sha);
+    if(r.status===409||r.status===422){const g=await fetch(url,{headers:h,cache:'no-store'});const sha=g.ok?(await g.json()).sha:undefined;r=await put(sha)}
+    if(r.ok){const j=await r.json();USOSYNC.sha=j.content&&j.content.sha;USOSYNC.inviato=mod;ok=true;esito='Statistiche inviate'}
+    else esito=r.status===401?'Token non valido o scaduto':r.status===403||r.status===404?'Il token non ha il permesso di scrivere le statistiche':'GitHub ha risposto con un errore '+r.status}
+  catch(e){esito=navigator.onLine===false?'Non inviate: sei offline':'Non inviate: GitHub non raggiungibile'}
+  Object.assign(USOSYNC,{ultimo:Date.now(),ok,esito});LS.set('usoSync',USOSYNC);USOINVIO=false;
+  if(vista==='imp')renderUsoImp()}
+function durata(sec){const m=Math.round(sec/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`}
+function renderUsoStat(){const box=$('#usoStat');if(!box)return;if(!ARCH){box.innerHTML='';return}
+  const gg=Object.entries(USO.giorni),tot=k=>gg.reduce((s,[,g])=>s+(g[k]||0),0);
+  const sett=giornoK(new Date(Date.now()-6*864e5)),r7=gg.filter(([k])=>k>=sett).reduce((s,[,g])=>s+g.r,0);
+  const letti=Object.keys(USO.letture).length;
+  const tiles=[[nf(tot('r')),`ricerche · ${nf(r7)} negli ultimi 7 giorni`],[nf(letti),`articoli letti · ${Math.round(letti/Math.max(1,A.length)*100)}% dell'archivio`],[durata(tot('l')),'tempo di lettura'],[nf(gg.filter(([,g])=>g.s||g.r||g.a).length),'giorni d\'uso']];
+  const cq=new Map();for(const r of USO.ricerche){const k=norm(r.q);const e=cq.get(k)||{q:r.q,n:0,z:0};e.n++;if(!r.n)e.z++;e.q=r.q;cq.set(k,e)}
+  const top=[...cq.values()].sort((x,y)=>y.n-x.n).slice(0,8),zero=[...cq.values()].filter(e=>e.z===e.n).slice(-8).reverse();
+  const piuLetti=Object.entries(USO.letture).map(([id,l])=>({a:byId.get(+id),l})).filter(x=>x.a).sort((x,y)=>y.l.s-x.l.s||y.l.n-x.l.n).slice(0,5);
+  const lista=(l,f)=>l.length?`<div class="uso-l">${l.map(f).join('')}</div>`:'<p class="note">Ancora niente.</p>';
+  box.innerHTML=`<h2 class="uso-h">Il tuo uso</h2><p class="uso-nota">Dal ${esc(fd(giornoK(new Date(USO.inizio))))}${USOCFG.condividi?' · condiviso con chi cura l\'archivio, si può disattivare nelle Impostazioni':''}</p>
+   <div class="tiles">${tiles.map(([v,l])=>`<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
+   <div class="statgrid">
+   <div class="box"><h2>Le ricerche più frequenti</h2><p class="cap">Tocca per rifarla.</p>${lista(top,e=>`<button data-cerca="${esc(e.q)}"><span>${esc(e.q)}</span><span class="n">${e.n}</span></button>`)}</div>
+   <div class="box"><h2>Ricerche senza risultati</h2><p class="cap">Le più recenti.</p>${lista(zero,e=>`<div><span>${esc(e.q)}</span><span class="n">${e.n}</span></div>`)}</div>
+   <div class="box full"><h2>Gli articoli su cui ti sei fermato di più</h2><p class="cap">Per tempo di lettura.</p>${lista(piuLetti,({a,l})=>`<button data-id="${a.id}"><span class="tt">${esc(a.t)}</span><span class="n">${durata(l.s)}</span></button>`)}</div>
+   </div>`}
+function renderUsoImp(){const c=$('#usoCond');if(!c)return;c.checked=USOCFG.condividi!==false;
+  const e=$('#usoEsito');if(USOCFG.condividi&&USOSYNC.ultimo){e.hidden=false;e.className='esito '+(USOSYNC.ok?'ok':'ko');e.innerHTML=`<b>${USOSYNC.ok?'✓':'✕'}</b> ${esc(USOSYNC.esito)}<br><span class="note" style="margin:0">Ultimo invio ${esc(quando(USOSYNC.ultimo))}</span>`}else e.hidden=true}
+$('#usoCond').onchange=e=>{USOCFG.condividi=e.target.checked;LS.set('usoCfg',USOCFG);if(USOCFG.condividi){USOSYNC.ultimo=0;inviaUso(false)}renderUsoImp();if(fatto.stat)renderUsoStat();toast(USOCFG.condividi?'Statistiche d\'uso condivise':'Statistiche d\'uso non più condivise')};
+$('#usoAzzera').onclick=e=>{const b=e.currentTarget;if(!b.dataset.conf){b.dataset.conf='1';b.textContent='Tocca di nuovo per confermare';setTimeout(()=>{b.dataset.conf='';b.textContent='Azzera le statistiche d\'uso'},4000);return}
+  b.dataset.conf='';b.textContent='Azzera le statistiche d\'uso';USO=nuovoUso(USO.dev);USO.mod=Date.now();LS.set('uso',USO);ultimaChiave='';USOSYNC.ultimo=0;inviaUso(false);renderUsoStat();toast('Statistiche d\'uso azzerate')};
 
 /* ================= avvio ================= */
 function renderTutto(){fatto={};
@@ -1029,12 +1145,12 @@ async function avvio(){
   if(!location.hash||location.hash==='#'){const v=LS.get('vista','#cerca');history.replaceState(null,'',v)}
   route();
   if(p.get('perf'))provaVelocita();
-  autoControllo();
+  autoControllo();usoAvvio();
   if('serviceWorker' in navigator&&location.protocol!=='file:'&&!p.get('nosw'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW',e.message));
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   document.documentElement.dataset.pronto='1';
 }
-function provaVelocita(){const r={articoli:A.length,parole:PERF.parole,prepara_ms:PERF.prepara};const sv={...S};
+function provaVelocita(){USOFERMO=true;const r={articoli:A.length,parole:PERF.parole,prepara_ms:PERF.prepara};const sv={...S};
   for(const q of ['lazio','sarri lotito','"curva nord"','mercato -sarri','immob','zzzz','lotito "mercato"']){Object.assign(S,{q,anno:'',tema:'',pers:'',sq:'',tipo:'',seg:'tutti',ord:'rel'});CACHE.clear();const t=performance.now();esegui();r['cerca «'+q+'»']=+(performance.now()-t).toFixed(1)+' ms / '+RIS.length}
   let t=performance.now();renderIndice();r.indice_ms=+(performance.now()-t).toFixed(1);
   t=performance.now();renderEnt();r.persone_ms=+(performance.now()-t).toFixed(1);
