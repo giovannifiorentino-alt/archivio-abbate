@@ -901,8 +901,7 @@ function chiedi(){const dom=$('#domanda').value.trim();const out=$('#risposta');
    <p class="note" style="margin-top:12px">Ricostruzione fatta sul dispositivo, senza intelligenza artificiale. Una risposta scritta, che legge gli articoli e li cita, può arrivare con Claude nella versione completa.</p></div>`;
   if(vista==='ask')out.scrollIntoView({behavior:'smooth',block:'start'})}
 function renderAsk(){fatto.ask=true;
-  const pr=['Il rapporto tra Sarri e Lotito','Come ha raccontato i derby con la Roma','Il mercato e Lotito','Gli arbitri e il Var'];
-  $('#pronte').innerHTML=pr.map(p=>`<button data-domanda="${esc(p)}">${esc(p)}</button>`).join('');
+  $('#pronte').hidden=true;
   const es=(ARCH.esempi||[]).filter(s=>s&&Array.isArray(s.ids));
   $('#esempio').innerHTML=es.length?`<div class="box"><span class="etichetta">Esempio di risposta con Claude</span><div class="q">«${esc(ARCH.esempiDomanda||'Come ha raccontato il rapporto Sarri–Lotito?')}»</div>
    <div class="tl">${es.map(s=>`<div class="st"><div class="w">${esc(s.q)}</div><div class="x">${esc(s.txt)}</div>${s.ids.map(i=>byId.get(+i)).filter(Boolean).map(a=>`<button class="lk" data-id="${a.id}">${fdb(a.d)} — ${esc(a.t)}</button>`).join('')}</div>`).join('')}</div></div>`:''}
